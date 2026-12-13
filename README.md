@@ -1,43 +1,194 @@
-<p align="center">
-<a href="README.md"><img src="https://img.shields.io/badge/English-27272a?style=for-the-badge&labelColor=09090b" alt="English"></a> <a href="README.ru.md"><img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-18181b?style=for-the-badge&labelColor=09090b" alt="Русский"></a>
-</p>
+<div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=09090b&height=124&text=NetPulse&fontColor=f4f4f5&fontSize=44&desc=AvaToch&descAlignY=80&descColor=71717a" alt="NetPulse">
+**English** | [Русский](./README.ru.md)
+
+<img src="./assets/hero.svg" width="900" alt="NetPulse - Windows System Monitor and Diagnostic Toolkit">
+
+<br>
+
+[**Download EXE**](https://github.com/AvaToch/NetPulse/releases/latest/download/NetPulse.exe) · [**Latest Release**](https://github.com/AvaToch/NetPulse/releases/latest) · [**All Releases**](https://github.com/AvaToch/NetPulse/releases) · [**Report a Bug**](https://github.com/AvaToch/NetPulse/issues)
+
+`Windows 11 x64` `Python` `Win32 API` `WebView2` `PresentMon` `psutil`
+
+</div>
+
+---
 
 # NetPulse
 
-Track frame times, hardware load and network latency in a desktop panel or overlay.
+Monitor frame times, hardware load and network latency from a desktop dashboard or an independent overlay.
 
-<a href="https://github.com/AvaToch/NetPulse/releases/latest"><img src="https://img.shields.io/badge/Download-18181b?style=for-the-badge&labelColor=09090b" alt="Download"></a> <a href="https://github.com/AvaToch/NetPulse/releases"><img src="https://img.shields.io/badge/Windows%20x64-27272a?style=for-the-badge&labelColor=09090b" alt="Windows x64"></a>
+NetPulse brings system telemetry and network diagnostics together while keeping ICMP latency measurements separate from TCP host reachability checks.
 
-## Architecture
+## 01 / Download & Releases
 
-A Python collector feeds a WebView2 dashboard and a separate overlay. PresentMon supplies frame data. LibreHardwareMonitor supplies sensor readings.
+| Distribution | Description |
+|---|---|
+| [**NetPulse.exe**](https://github.com/AvaToch/NetPulse/releases/latest/download/NetPulse.exe) | Portable Windows x64 executable |
+| [**SHA256SUMS.txt**](https://github.com/AvaToch/NetPulse/releases/latest/download/SHA256SUMS.txt) | Release integrity checksums |
+| [**Latest Release**](https://github.com/AvaToch/NetPulse/releases/latest) | Downloads and release notes |
+| [All Releases](https://github.com/AvaToch/NetPulse/releases) | Previous versions |
 
-## Requirements and limitations
+> [!IMPORTANT]
+> Download the executable and checksum file from the same release.
 
-Windows 11 x64 and WebView2. Sensor support depends on drivers and privileges. Exclusive fullscreen may hide the overlay. VPN adapters can answer locally.
+Verify the executable in PowerShell:
 
-## Quick Start & User Guide
+```powershell
+Get-FileHash .\NetPulse.exe -Algorithm SHA256
+```
 
-1. From the same release download [NetPulse.exe](https://github.com/AvaToch/NetPulse/releases/latest/download/NetPulse.exe) and [SHA256SUMS.txt](https://github.com/AvaToch/NetPulse/releases/latest/download/SHA256SUMS.txt). Compare the PowerShell hash with the matching filename. Stop if it differs.
+Compare the result with the matching filename in `SHA256SUMS.txt`. Do not run the executable if the hashes differ.
 
-   ```powershell
-   Get-FileHash .\NetPulse.exe -Algorithm SHA256
-   ```
+## 02 / Features
 
-2. Save the portable EXE in its own folder and launch it. Start in Basic mode. Choose Advanced for frame times or Manual to select metrics.
+| Feature | Description |
+|---|---|
+| System monitoring | Hardware load and system performance metrics |
+| Frame telemetry | Frame timing statistics through PresentMon |
+| Hardware sensors | Readings provided by LibreHardwareMonitor |
+| Network diagnostics | ICMP latency and unanswered probe statistics |
+| Host Reachability | Independent TCP connectivity checks |
+| Desktop overlay | Display selected metrics outside the main dashboard |
+| Monitoring modes | Basic, Advanced and Manual configurations |
 
-3. Open Network, choose a preset or enter a host and optional port. ICMP shows echo latency and unanswered probes over up to 30 attempts. DNS failures are excluded.
+## 03 / Architecture
 
-4. After an unanswered echo, Host Reachability checks TCP on the chosen port (default 443). TCP success leaves the ICMP miss intact. A closed port alone cannot establish that the host is down. F10 toggles the overlay.
+```text
+NetPulse
+├── Python Collector
+│   ├── psutil
+│   ├── Win32 API
+│   ├── PresentMon
+│   └── LibreHardwareMonitor
+├── Network Diagnostics
+│   ├── ICMP Echo
+│   └── TCP Host Reachability
+└── Presentation
+    ├── WebView2 Dashboard
+    └── Desktop Overlay
+```
 
-5. Use Reset in Settings to restore defaults. To remove, exit from the tray and delete the portable EXE. Rename `%APPDATA%\NetPulse\settings.json` while closed to preserve your old preferences.
+| Component | Responsibility |
+|---|---|
+| Python | Data collection and application coordination |
+| Win32 API | Windows system integration |
+| psutil | System and process statistics |
+| PresentMon | Frame timing and presentation statistics |
+| LibreHardwareMonitor | Hardware sensor readings |
+| WebView2 | Main dashboard interface |
 
-## Feedback & Bug Reports
+### Network diagnostics
 
-Include the app version, Windows build, steps, expected result and actual result. Remove keys, personal paths and private data from screenshots and logs.
+NetPulse distinguishes two different measurements.
 
-[ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) · [GitHub Issues](https://github.com/AvaToch/NetPulse/issues) · [Telegram @avatoch](https://t.me/avatoch)
+| Parameter | ICMP Ping | TCP Host Reachability |
+|---|---|---|
+| Purpose | Measure echo latency | Check TCP connectivity |
+| Protocol | ICMP Echo | TCP |
+| Port | Not applicable | Configurable, default `443` |
+| Result | Latency and unanswered probes | Connection status |
+| Statistics | Up to 30 recent attempts | Independent reachability result |
 
-Copyright (c) 2026 AvaToch - [All Rights Reserved](LICENSE)
+> [!NOTE]
+> A successful TCP connection does not replace a missing ICMP response or remove it from the ICMP statistics.
+
+- DNS resolution failures are excluded from ICMP statistics.
+- TCP reachability is checked after an unanswered ICMP echo.
+- A closed TCP port alone does not prove that a host is offline.
+- VPN adapters may respond locally and affect interpretation.
+
+## 04 / Requirements & Limitations
+
+| Requirement | Details |
+|---|---|
+| Operating system | Windows 11 x64 |
+| Runtime | Microsoft Edge WebView2 |
+| Hardware monitoring | Compatible sensors and drivers |
+| Frame monitoring | PresentMon compatibility |
+| Network diagnostics | Network access |
+
+> [!WARNING]
+> Hardware sensor availability depends on drivers, hardware support and application privileges. Exclusive fullscreen applications may hide the overlay.
+
+## 05 / Quick Start & User Guide
+
+### Getting started
+
+1. Download and verify `NetPulse.exe`.
+2. Save the portable executable in a dedicated folder.
+3. Launch NetPulse.
+4. Select a monitoring mode.
+5. Configure the metrics you want to display.
+
+### Monitoring modes
+
+| Mode | Recommended use |
+|---|---|
+| **Basic** | Everyday system monitoring |
+| **Advanced** | Detailed performance and frame timing analysis |
+| **Manual** | Custom selection of displayed metrics |
+
+### Network monitoring
+
+1. Open **Network**.
+2. Choose a preset or enter a host address.
+3. Specify a TCP port if required.
+4. Review ICMP latency and unanswered probes.
+5. Check Host Reachability separately when ICMP does not respond.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| <kbd>F10</kbd> | Toggle the desktop overlay |
+
+### Settings and reset
+
+Application preferences are stored in:
+
+```text
+%APPDATA%\NetPulse\settings.json
+```
+
+Use **Settings > Reset** to restore defaults.
+
+To preserve your previous preferences, close NetPulse and rename `settings.json` before starting again.
+
+### Uninstall
+
+1. Exit NetPulse through the system tray.
+2. Delete the portable executable.
+3. Keep or remove the settings folder as needed.
+
+## 06 / Feedback & Bug Reports
+
+Please include:
+
+- NetPulse version
+- Windows version and build
+- Hardware configuration
+- Selected monitoring mode
+- Steps to reproduce
+- Expected and actual results
+
+> [!CAUTION]
+> Remove private addresses, credentials, personal paths and sensitive information from screenshots and logs.
+
+| Contact | Link |
+|---|---|
+| GitHub Issues | [Open an issue](https://github.com/AvaToch/NetPulse/issues) |
+| Email | [ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) |
+| Telegram | [@avatoch](https://t.me/avatoch) |
+
+---
+
+<div align="center">
+
+[**AvaToch**](https://github.com/AvaToch) · [Website](https://avatoch.github.io/) · [Releases](https://github.com/AvaToch/NetPulse/releases)
+
+Copyright (c) 2026 AvaToch - All Rights Reserved
+
+[License](./LICENSE)
+
+</div>
